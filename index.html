@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Panadería Amada - Registro Diario</title>
+    <!-- MANIFEST PARA INSTALAR LA APP -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#fefae0">
+    <!-- ÍCONO PNG / SVG (Pan artesanal) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23fefae0' rx='20'/%3E%3Cpath fill='%23bc8a5f' d='M28,40 L72,40 Q78,40 78,50 Q78,60 72,60 L28,60 Q22,60 22,50 Q22,40 28,40 Z'/%3E%3Cpath fill='%23e6b17e' d='M30,43 L70,43 Q74,43 74,50 Q74,57 70,57 L30,57 Q26,57 26,50 Q26,43 30,43 Z'/%3E%3Cpath fill='%23d4a373' d='M35,35 L65,35 L70,40 L30,40 Z'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23fefae0' rx='20'/%3E%3Cpath fill='%23bc8a5f' d='M28,40 L72,40 Q78,40 78,50 Q78,60 72,60 L28,60 Q22,60 22,50 Q22,40 28,40 Z'/%3E%3Cpath fill='%23e6b17e' d='M30,43 L70,43 Q74,43 74,50 Q74,57 70,57 L30,57 Q26,57 26,50 Q26,43 30,43 Z'/%3E%3Cpath fill='%23d4a373' d='M35,35 L65,35 L70,40 L30,40 Z'/%3E%3C/svg%3E">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+            background: #fefae0;
+            margin: 0;
+            padding: 16px;
+        }
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        h1 { font-size: 2.2rem; color: #bc8a5f; text-align: center; margin-bottom: 20px; }
+        h3 { font-size: 1.6rem; color: #bc8a5f; margin: 20px 0 12px; }
+        .date-picker {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .date-picker select {
+            padding: 12px;
+            font-size: 1.2rem;
+            border-radius: 60px;
+            border: 1px solid #d4a373;
+            background: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        th { background: #d4a373; color: white; font-size: 1.1rem; }
+        input {
+            font-size: 1.2rem;
+            padding: 10px;
+            width: 80px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .summary {
+            background: #faedcd;
+            border-radius: 24px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px,1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .summary-item {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .summary-item label { font-weight: bold; display: block; margin-bottom: 8px; font-size: 1rem; color: #555; }
+        .summary-item span, .summary-item input { font-size: 2rem; font-weight: 800; color: #2a9d8f; }
+        .summary-item input#tpa-real { font-size: 2.2rem; color: #e67e22; width: 100%; }
+        button {
+            background: #2a9d8f;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 8px 5px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-secondary { background: #6c5ce7; }
+        .btn-danger { background: #e63946; }
+        .btn-wa { background: #25D366; }
+        .history-card {
+            background: linear-gradient(135deg, #fff 0%, #fef9e6 100%);
+            border-radius: 24px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #f0e1b9;
+        }
+        .history-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .history-header {
+            background: #d4a373;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .history-header strong { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+        .history-header .btn-group { display: flex; gap: 10px; }
+        .history-header button { padding: 8px 16px; font-size: 0.9rem; margin: 0; border-radius: 40px; }
+        .history-body { padding: 16px 20px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 8px 10px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #ffe6b3;
+        }
+        .stat-box .label { font-size: 0.75rem; text-transform: uppercase; font-weight: 600; color: #b07d44; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .stat-box .value { font-size: 1.3rem; font-weight: 800; color: #2a9d8f; }
+        .stat-box .value.small { font-size: 1.1rem; }
+        .stat-box.small-box .value { font-size: 1rem; }
+        .total-row {
+            background: #e9ecef;
+            border-radius: 20px;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        .total-row span:first-child { font-size: 0.95rem; color: #2c3e50; }
+        .total-row span:last-child { font-size: 1.5rem; color: #e67e22; }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3436;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1100;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; }
+        @media (max-width: 600px) {
+            input { width: 60px; font-size: 1rem; padding: 6px; }
+            .summary-item span, .summary-item input { font-size: 1.5rem; }
+            .summary-item input#tpa-real { font-size: 1.7rem; }
+            button { padding: 10px 16px; font-size: 1rem; }
+            h1 { font-size: 1.8rem; }
+            th, td { padding: 8px 4px; }
+            td input { width: 55px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-box .value { font-size: 1.1rem; }
+            .total-row span:last-child { font-size: 1.3rem; }
+        }
+        @media (min-width: 1400px) { .container { max-width: 95%; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🥖 Panadería Amada</h1>
+    <div class="date-picker">
+        <select id="dia"></select>
+        <select id="mes"></select>
+        <select id="ano"></select>
+    </div>
+
+    <h3>🍞 Producción y Ventas</h3>
+    <table>
+        <thead><tr><th>Producto</th><th>Elaborado</th><th>Venta normal</th><th>Venta a 40 Kz</th><th>Rebaja</th><th>Restante</th></tr></thead>
+        <tbody>
+            <tr><td>Baguette Trad.<br><small>250 Kz</small></td>
+                <td><input type="number" class="prod" data-id="baguette" value="0"></td>
+                <td><input type="number" class="normal" data-id="baguette" value="0"></td>
+                <td><input type="number" class="oferta" data-id="baguette" value="0"></td>
+                <td><input type="number" class="rebaja" data-id="baguette" value="0"></td>
+                <td class="stock" id="stock-baguette">0</td>
+            </tr>
+            <tr><td>Baguette Med.<br><small>100 Kz</small></td>
+                <td><input type="number" class="prod" data-id="baguette128" value="0"></td>
+                <td><input type="number" class="normal" data-id="baguette128" value="0"></td>
+                <td><input type="number" class="oferta" data-id="baguette128" value="0"></td>
+                <td><input type="number" class="rebaja" data-id="baguette128" value="0"></td>
+                <td class="stock" id="stock-baguette128">0</td>
+            </tr>
+            <tr><td>Pan Redondo<br><small>50 Kz</small></td>
+                <td><input type="number" class="prod" data-id="redondo" value="0"></td>
+                <td><input type="number" class="normal" data-id="redondo" value="0"></td>
+                <td><input type="number" class="oferta" data-id="redondo" value="0"></td>
+                <td><input type="number" class="rebaja" data-id="redondo" value="0"></td>
+                <td class="stock" id="stock-redondo">0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>🥤 Bebidas</h3>
+    <table>
+        <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Total</th></tr></thead>
+        <tbody>
+            <tr><td>💧 Agua</td><td><input type="number" id="precio-agua" value="100"></td><td><input type="number" id="cant-agua" value="0"></td><td id="total-agua">0 Kz</td></tr>
+            <tr><td>🧃 Zumo</td><td><input type="number" id="precio-zumo" value="300"></td><td><input type="number" id="cant-zumo" value="0"></td><td id="total-zumo">0 Kz</td></tr>
+        </tbody>
+    </table>
+
+    <div class="summary">
+        <div class="summary-item"><label>📟 TPA</label><input type="number" id="tpa-real" value="0"></div>
+        <div class="summary-item"><label>🍞 Elaborado</label><span id="total-prod">0</span></div>
+        <div class="summary-item"><label>📦 Vendido normal</label><span id="total-norm">0</span></div>
+        <div class="summary-item"><label>🔥 Vendido 40 Kz</label><span id="total-oferta">0</span></div>
+        <div class="summary-item"><label>🔄 Rebaja (cant)</label><span id="total-rebaja">0</span></div>
+        <div class="summary-item"><label>💰 Costo rebaja</label><span id="costo-rebaja">0 Kz</span></div>
+        <div class="summary-item"><label>💵 Ingresos pan</label><span id="ingreso-pan">0 Kz</span></div>
+        <div class="summary-item"><label>🥤 Ingresos bebidas</label><span id="ingreso-bebidas">0 Kz</span></div>
+        <div class="summary-item"><label>💰 TOTAL RECAUDADO</label><span id="total-final">0 Kz</span></div>
+    </div>
+
+    <div style="text-align:center; margin: 20px 0;">
+        <button id="btn-guardar">💾 Guardar Registro</button>
+        <button id="btn-whatsapp" class="btn-wa">📱 Enviar por WhatsApp</button>
+        <button id="btn-cambiar-clave" class="btn-secondary">🔑 Cambiar contraseña</button>
+    </div>
+
+    <h3>📚 Historial</h3>
+    <div id="historial"></div>
+    <div id="debugMsg" style="margin-top: 15px; background: #eee; padding: 8px; border-radius: 16px; text-align: center; font-size: 0.8rem;">🔐 Contraseña actual: 7319</div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+    // ========== CONFIGURACIÓN ==========
+    let CONTRASENA = "7319";
+    const productos = ["baguette", "baguette128", "redondo"];
+    const precioNormal = { baguette:250, baguette128:100, redondo:50 };
+    const PRECIO_OFERTA = 40;
+    const TELEFONO_WHATSAPP = "244944840319";
+
+    function actualizarStock(id) {
+        let prod = parseInt(document.querySelector(`.prod[data-id="${id}"]`).value) || 0;
+        let normal = parseInt(document.querySelector(`.normal[data-id="${id}"]`).value) || 0;
+        let oferta = parseInt(document.querySelector(`.oferta[data-id="${id}"]`).value) || 0;
+        let rebaja = parseInt(document.querySelector(`.rebaja[data-id="${id}"]`).value) || 0;
+        let stock = prod - normal - oferta - rebaja;
+        if(stock < 0) stock = 0;
+        document.getElementById(`stock-${id}`).innerText = stock;
+    }
+    function actualizarBebidas() {
+        let pAgua = parseFloat(document.getElementById("precio-agua").value) || 0;
+        let cAgua = parseFloat(document.getElementById("cant-agua").value) || 0;
+        let pZumo = parseFloat(document.getElementById("precio-zumo").value) || 0;
+        let cZumo = parseFloat(document.getElementById("cant-zumo").value) || 0;
+        document.getElementById("total-agua").innerText = (pAgua * cAgua).toFixed(0) + " Kz";
+        document.getElementById("total-zumo").innerText = (pZumo * cZumo).toFixed(0) + " Kz";
+    }
+    function actualizarResumen() {
+        let totalProd=0, totalNorm=0, totalOferta=0, totalRebajaCant=0, costoRebaja=0, ingresoPan=0;
+        productos.forEach(id => {
+            let prod = parseInt(document.querySelector(`.prod[data-id="${id}"]`).value) || 0;
+            let normal = parseInt(document.querySelector(`.normal[data-id="${id}"]`).value) || 0;
+            let oferta = parseInt(document.querySelector(`.oferta[data-id="${id}"]`).value) || 0;
+            let rebaja = parseInt(document.querySelector(`.rebaja[data-id="${id}"]`).value) || 0;
+            totalProd += prod; totalNorm += normal; totalOferta += oferta; totalRebajaCant += rebaja;
+            ingresoPan += (normal * precioNormal[id]) + (oferta * PRECIO_OFERTA);
+            costoRebaja += rebaja * precioNormal[id];
+        });
+        let pAgua = parseFloat(document.getElementById("precio-agua").value) || 0, cAgua = parseFloat(document.getElementById("cant-agua").value) || 0;
+        let pZumo = parseFloat(document.getElementById("precio-zumo").value) || 0, cZumo = parseFloat(document.getElementById("cant-zumo").value) || 0;
+        let ingresoBebidas = (pAgua * cAgua) + (pZumo * cZumo);
+        let base = ingresoPan + ingresoBebidas - costoRebaja;
+        let tpa = parseFloat(document.getElementById("tpa-real").value) || 0;
+        let totalFinal = base + tpa;
+        document.getElementById("total-prod").innerText = totalProd;
+        document.getElementById("total-norm").innerText = totalNorm;
+        document.getElementById("total-oferta").innerText = totalOferta;
+        document.getElementById("total-rebaja").innerText = totalRebajaCant;
+        document.getElementById("costo-rebaja").innerText = costoRebaja + " Kz";
+        document.getElementById("ingreso-pan").innerText = ingresoPan + " Kz";
+        document.getElementById("ingreso-bebidas").innerText = ingresoBebidas + " Kz";
+        document.getElementById("total-final").innerText = totalFinal + " Kz";
+    }
+    function actualizarTodo() { productos.forEach(id => actualizarStock(id)); actualizarBebidas(); actualizarResumen(); }
+    function configurarBorradoCeros() {
+        const inputs = document.querySelectorAll('input[type="number"]');
+        inputs.forEach(inp => {
+            if(inp.hasAttribute("data-cero")) return;
+            inp.setAttribute("data-cero", "true");
+            inp.addEventListener("focus", () => { if(inp.value == "0") inp.value = ""; });
+            inp.addEventListener("blur", () => { if(inp.value === "") inp.value = "0"; });
+            inp.addEventListener("change", actualizarTodo);
+            inp.addEventListener("input", actualizarTodo);
+        });
+    }
+    function mostrarToast(msg, esError = false) {
+        let toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.style.background = esError ? "#e63946" : "#2d3436";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+    function enviarWhatsApp() {
+        let dia = document.getElementById("dia").value;
+        let mes = document.getElementById("mes").value;
+        let ano = document.getElementById("ano").value;
+        let fecha = `${dia}/${mes}/${ano}`;
+        let totalProd = document.getElementById("total-prod").innerText;
+        let totalNorm = document.getElementById("total-norm").innerText;
+        let totalOferta = document.getElementById("total-oferta").innerText;
+        let totalRebaja = document.getElementById("total-rebaja").innerText;
+        let costoRebaja = document.getElementById("costo-rebaja").innerText;
+        let ingresoPan = document.getElementById("ingreso-pan").innerText;
+        let ingresoBebidas = document.getElementById("ingreso-bebidas").innerText;
+        let totalFinal = document.getElementById("total-final").innerText;
+        let tpa = document.getElementById("tpa-real").value || "0";
+        let efectivo = (parseFloat(totalFinal) - parseFloat(tpa)).toFixed(0);
+        let cantAgua = document.getElementById("cant-agua").value || "0";
+        let cantZumo = document.getElementById("cant-zumo").value || "0";
+        let totalAgua = document.getElementById("total-agua").innerText;
+        let totalZumo = document.getElementById("total-zumo").innerText;
+        let mensaje = "";
+        mensaje += "🥖 PANADERÍA AMADA\n";
+        mensaje += `📅 ${fecha}\n\n`;
+        mensaje += "🍞 PAN\n";
+        mensaje += `• Elaborado: ${totalProd}\n`;
+        mensaje += `• Venta normal: ${totalNorm}\n`;
+        mensaje += `• Venta 40 Kz: ${totalOferta}\n`;
+        mensaje += `• Rebajas: ${totalRebaja} (${costoRebaja})\n`;
+        mensaje += `• Ingreso pan: ${ingresoPan}\n\n`;
+        mensaje += "🥤 BEBIDAS\n";
+        mensaje += `• Agua: ${cantAgua} → ${totalAgua}\n`;
+        mensaje += `• Zumo: ${cantZumo} → ${totalZumo}\n`;
+        mensaje += `• Ingreso bebidas: ${ingresoBebidas}\n\n`;
+        mensaje += "💰 TOTALES\n";
+        mensaje += `• TPA: ${tpa} Kz\n`;
+        mensaje += `• Efectivo estimado: ${efectivo} Kz\n`;
+        mensaje += `✨ TOTAL RECAUDADO: ${totalFinal} ✨\n`;
+        let textoCodificado = encodeURIComponent(mensaje);
+        let url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${textoCodificado}`;
+        window.open(url, '_blank');
+        mostrarToast(`📱 Abriendo WhatsApp...`);
+    }
+    function guardarRegistro() {
+        let clave = prompt("🔐 Ingresa la contraseña para guardar el registro:");
+        if(clave !== CONTRASENA) { alert("❌ Contraseña incorrecta."); return; }
+        try {
+            let dia = document.getElementById("dia").value, mes = document.getElementById("mes").value, ano = document.getElementById("ano").value;
+            let fechaStr = `${ano}-${mes}-${dia}`, fechaForm = `${dia}/${mes}/${ano}`;
+            let registro = {
+                fecha: fechaStr, fechaForm: fechaForm,
+                productos: {},
+                bebidas: {
+                    precioAgua: parseFloat(document.getElementById("precio-agua").value) || 0,
+                    cantAgua: parseFloat(document.getElementById("cant-agua").value) || 0,
+                    precioZumo: parseFloat(document.getElementById("precio-zumo").value) || 0,
+                    cantZumo: parseFloat(document.getElementById("cant-zumo").value) || 0,
+                },
+                tpa: parseFloat(document.getElementById("tpa-real").value) || 0,
+                resumen: {
+                    totalProd: document.getElementById("total-prod").innerText,
+                    totalNorm: document.getElementById("total-norm").innerText,
+                    totalOferta: document.getElementById("total-oferta").innerText,
+                    totalRebaja: document.getElementById("total-rebaja").innerText,
+                    costoRebaja: document.getElementById("costo-rebaja").innerText,
+                    ingresoPan: document.getElementById("ingreso-pan").innerText,
+                    ingresoBebidas: document.getElementById("ingreso-bebidas").innerText,
+                    totalFinal: document.getElementById("total-final").innerText,
+                }
+            };
+            productos.forEach(id => {
+                registro.productos[id] = {
+                    prod: parseInt(document.querySelector(`.prod[data-id="${id}"]`).value) || 0,
+                    normal: parseInt(document.querySelector(`.normal[data-id="${id}"]`).value) || 0,
+                    oferta: parseInt(document.querySelector(`.oferta[data-id="${id}"]`).value) || 0,
+                    rebaja: parseInt(document.querySelector(`.rebaja[data-id="${id}"]`).value) || 0,
+                    stock: parseInt(document.getElementById(`stock-${id}`).innerText) || 0
+                };
+            });
+            let registros = JSON.parse(localStorage.getItem("panaderiaRegistros") || "[]");
+            let idx = registros.findIndex(r => r.fecha === fechaStr);
+            if(idx !== -1) registros[idx] = registro;
+            else registros.push(registro);
+            localStorage.setItem("panaderiaRegistros", JSON.stringify(registros));
+            mostrarToast(`✅ Guardado: ${fechaForm}`);
+            cargarHistorial();
+            document.getElementById("dia").value = dia; document.getElementById("mes").value = mes; document.getElementById("ano").value = ano;
+        } catch(e) { alert("Error: "+e.message); }
+    }
+    function cargarRegistro(index) {
+        let clave = prompt("🔐 Contraseña para CARGAR:");
+        if(clave !== CONTRASENA) { alert("Contraseña incorrecta"); return; }
+        let registros = JSON.parse(localStorage.getItem("panaderiaRegistros") || "[]");
+        let reg = registros[index];
+        if(!reg) return;
+        let [ano, mes, dia] = reg.fecha.split("-");
+        document.getElementById("ano").value = ano; document.getElementById("mes").value = mes; document.getElementById("dia").value = dia;
+        productos.forEach(id => {
+            let pd = reg.productos[id];
+            if(pd) {
+                document.querySelector(`.prod[data-id="${id}"]`).value = pd.prod;
+                document.querySelector(`.normal[data-id="${id}"]`).value = pd.normal;
+                document.querySelector(`.oferta[data-id="${id}"]`).value = pd.oferta;
+                document.querySelector(`.rebaja[data-id="${id}"]`).value = pd.rebaja;
+            }
+        });
+        document.getElementById("precio-agua").value = reg.bebidas.precioAgua;
+        document.getElementById("cant-agua").value = reg.bebidas.cantAgua;
+        document.getElementById("precio-zumo").value = reg.bebidas.precioZumo;
+        document.getElementById("cant-zumo").value = reg.bebidas.cantZumo;
+        document.getElementById("tpa-real").value = reg.tpa;
+        actualizarTodo();
+        mostrarToast(`📋 Cargado: ${reg.fechaForm}`);
+    }
+    function eliminarRegistro(index) {
+        let clave = prompt("🔐 Contraseña para ELIMINAR:");
+        if(clave !== CONTRASENA) { alert("Contraseña incorrecta"); return; }
+        let registros = JSON.parse(localStorage.getItem("panaderiaRegistros") || "[]");
+        if(index>=0 && index<registros.length) {
+            let fecha = registros[index].fechaForm;
+            registros.splice(index,1);
+            localStorage.setItem("panaderiaRegistros", JSON.stringify(registros));
+            mostrarToast(`🗑️ Eliminado: ${fecha}`);
+            cargarHistorial();
+        }
+    }
+    function cargarHistorial() {
+        let registros = JSON.parse(localStorage.getItem("panaderiaRegistros") || "[]");
+        let contenedor = document.getElementById("historial");
+        if(registros.length===0) { contenedor.innerHTML = "<p style='text-align:center; color:#888; padding:40px;'>📭 No hay registros guardados aún.</p>"; return; }
+        let html = "";
+        registros.slice().reverse().forEach((reg,i) => {
+            let originalIndex = registros.length-1-i;
+            let totalFinalNum = parseInt(reg.resumen.totalFinal) || 0;
+            let tpaNum = reg.tpa || 0;
+            let efectivoNum = totalFinalNum - tpaNum;
+            let ingresoBebidasNum = parseInt(reg.resumen.ingresoBebidas) || 0;
+            let cantAgua = reg.bebidas.cantAgua || 0, cantZumo = reg.bebidas.cantZumo || 0;
+            html += `<div class="history-card"><div class="history-header"><strong>📅 ${reg.fechaForm}</strong><div class="btn-group"><button class="btn-cargar" data-idx="${originalIndex}" style="background:#2a9d8f;">📋 Cargar</button><button class="btn-eliminar" data-idx="${originalIndex}" style="background:#e63946;">🗑️ Eliminar</button></div></div><div class="history-body"><div class="stats-grid">
+                <div class="stat-box"><div class="label">🍞 Elaborado</div><div class="value">${reg.resumen.totalProd}</div></div>
+                <div class="stat-box"><div class="label">📦 Vendido normal</div><div class="value">${reg.resumen.totalNorm}</div></div>
+                <div class="stat-box"><div class="label">🔥 Vendido 40 Kz</div><div class="value">${reg.resumen.totalOferta}</div></div>
+                <div class="stat-box"><div class="label">🔄 Rebaja (cant)</div><div class="value">${reg.resumen.totalRebaja}</div></div>
+                <div class="stat-box"><div class="label">💰 Costo rebaja</div><div class="value small">${reg.resumen.costoRebaja}</div></div>
+                <div class="stat-box"><div class="label">💵 Ingresos pan</div><div class="value small">${reg.resumen.ingresoPan}</div></div>
+                <div class="stat-box small-box"><div class="label">🧃 Zumo</div><div class="value">${cantZumo}</div></div>
+                <div class="stat-box small-box"><div class="label">💧 Agua</div><div class="value">${cantAgua}</div></div>
+                <div class="stat-box small-box"><div class="label">📟 TPA</div><div class="value">${tpaNum} Kz</div></div>
+                <div class="stat-box small-box"><div class="label">🥤 Ingreso bebidas</div><div class="value">${ingresoBebidasNum} Kz</div></div>
+                <div class="stat-box small-box"><div class="label">💵 Efectivo estimado</div><div class="value">${efectivoNum} Kz</div></div>
+            </div><div class="total-row"><span>💰 TOTAL RECAUDADO</span><span>${reg.resumen.totalFinal}</span></div></div></div>`;
+        });
+        contenedor.innerHTML = html;
+        document.querySelectorAll(".btn-cargar").forEach(btn => btn.addEventListener("click", (e) => cargarRegistro(parseInt(e.currentTarget.getAttribute("data-idx")))));
+        document.querySelectorAll(".btn-eliminar").forEach(btn => btn.addEventListener("click", (e) => eliminarRegistro(parseInt(e.currentTarget.getAttribute("data-idx")))));
+    }
+    function cambiarContrasena() {
+        let actual = prompt("Contraseña actual:");
+        if(actual !== CONTRASENA) { alert("Incorrecta"); return; }
+        let nueva = prompt("Nueva contraseña:");
+        if(!nueva) return;
+        let confirmar = prompt("Confirma:");
+        if(nueva !== confirmar) { alert("No coinciden"); return; }
+        CONTRASENA = nueva;
+        localStorage.setItem("panaderiaClave", CONTRASENA);
+        alert("✅ Contraseña cambiada");
+        document.getElementById("debugMsg").innerHTML = `🔐 Nueva contraseña establecida (oculta)`;
+    }
+    function llenarFechas() {
+        let dias = document.getElementById("dia");
+        for(let i=1;i<=31;i++) dias.innerHTML += `<option value="${i.toString().padStart(2,'0')}">${i}</option>`;
+        let meses = document.getElementById("mes");
+        for(let i=1;i<=12;i++) meses.innerHTML += `<option value="${i.toString().padStart(2,'0')}">${i}</option>`;
+        let anos = document.getElementById("ano");
+        let actual = new Date().getFullYear();
+        for(let i=actual-1;i<=actual+3;i++) anos.innerHTML += `<option value="${i}">${i}</option>`;
+    }
+    function establecerFechaInicial() {
+        let registros = JSON.parse(localStorage.getItem("panaderiaRegistros") || "[]");
+        if(registros.length > 0) {
+            let fechas = registros.map(r => r.fecha).sort().reverse();
+            let [ano, mes, dia] = fechas[0].split("-");
+            document.getElementById("ano").value = ano; document.getElementById("mes").value = mes; document.getElementById("dia").value = dia;
+        } else {
+            let hoy = new Date();
+            document.getElementById("dia").value = hoy.getDate().toString().padStart(2,'0');
+            document.getElementById("mes").value = (hoy.getMonth()+1).toString().padStart(2,'0');
+            document.getElementById("ano").value = hoy.getFullYear();
+        }
+    }
+
+    let claveGuardada = localStorage.getItem("panaderiaClave");
+    if(claveGuardada) CONTRASENA = claveGuardada;
+    llenarFechas();
+    establecerFechaInicial();
+    configurarBorradoCeros();
+    actualizarTodo();
+    cargarHistorial();
+    document.getElementById("btn-guardar").addEventListener("click", guardarRegistro);
+    document.getElementById("btn-whatsapp").addEventListener("click", enviarWhatsApp);
+    document.getElementById("btn-cambiar-clave").addEventListener("click", cambiarContrasena);
+    document.getElementById("dia").addEventListener("change", actualizarTodo);
+    document.getElementById("mes").addEventListener("change", actualizarTodo);
+    document.getElementById("ano").addEventListener("change", actualizarTodo);
+    new MutationObserver(() => configurarBorradoCeros()).observe(document.getElementById("historial"), {childList: true, subtree: true});
+
+    // ========== REGISTRAR SERVICE WORKER (para que se pueda instalar la app) ==========
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('✅ Service Worker registrado correctamente'))
+                .catch(err => console.log('❌ Error al registrar SW:', err));
+        });
+    }
+</script>
+</body>
+</html>
